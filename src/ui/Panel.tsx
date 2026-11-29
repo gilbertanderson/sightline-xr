@@ -199,7 +199,30 @@ export function BroadcastBar() {
       <button aria-pressed={quality === 'high'} onClick={() => st.setQuality(quality === 'high' ? 'low' : 'high')} title="Broadcast and render quality">
         {quality === 'high' ? 'High quality' : 'Light mode'}
       </button>
+      <button id="hide-ui" onClick={() => st.setUiHidden(true)} aria-keyshortcuts="H" title="Hide the panels to see the whole hall (H)">
+        Hide UI
+      </button>
       {view === 'map' && <span className="hint">The feed plays on the stage screen. Step into a seat to see it up close.</span>}
+    </div>
+  );
+}
+
+/** The one control left on screen while the panels are hidden. */
+const touch = typeof matchMedia !== 'undefined' && matchMedia('(hover: none)').matches;
+
+export function ShowUIButton() {
+  const hidden = useStore((s) => s.uiHidden);
+  const view = useStore((s) => s.view);
+  if (!hidden) return null;
+  return (
+    <div className="showui">
+      <button id="show-ui" onClick={() => useStore.getState().setUiHidden(false)} aria-keyshortcuts="H Escape">
+        Show UI
+      </button>
+      <p className="showui-hint" aria-live="polite">
+        {view === 'seat' ? 'Drag to look around from this seat.' : touch ? 'Drag to orbit, pinch to zoom.' : 'Drag to orbit, scroll to zoom.'}{' '}
+        {touch ? 'Tap Show UI to bring the panels back.' : 'Press H to bring the panels back.'}
+      </p>
     </div>
   );
 }
@@ -240,7 +263,7 @@ export function CheckoutDialog() {
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="tk-title">
         <div className="ticket">
           <div className="watermark" aria-hidden="true">DEMO</div>
-          <p className="tk-brand">SIGHTLINE XR · {VENUE_NAME}</p>
+          <p className="tk-brand">BUCKETSEAT · {VENUE_NAME}</p>
           <h2 id="tk-title">{oev.title}</h2>
           <p className="meta">{oev.date} · doors {oev.doors}</p>
           <ul className="lines">

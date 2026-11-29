@@ -47,6 +47,8 @@ interface State {
   reducedMotion: boolean;
   notice: string | null;
   spin: number;
+  /** Panels tucked away so the hall fills the screen (H key, or B/Y in VR). */
+  uiHidden: boolean;
   setEvent: (id: string) => void;
   pick: (index: number) => void;
   setHover: (index: number | null) => void;
@@ -66,6 +68,7 @@ interface State {
   setSound: (on: boolean) => void;
   setQuality: (q: 'high' | 'low') => void;
   addSpin: (d: number) => void;
+  setUiHidden: (on: boolean) => void;
 }
 
 export const event = (): EventInfo => EVENT_BY_ID.get(useStore.getState().eventId)!;
@@ -90,6 +93,7 @@ export const useStore = create<State>((set, get) => ({
   reducedMotion,
   notice: null,
   spin: 0,
+  uiHidden: false,
 
   setEvent: (id) => {
     const ev = EVENT_BY_ID.get(id);
@@ -161,6 +165,11 @@ export const useStore = create<State>((set, get) => ({
   setSound: (sound) => set({ sound }),
   setQuality: (quality) => set({ quality }),
   addSpin: (d) => set({ spin: get().spin + d }),
+  // Never hide the panels in the middle of a checkout or with the ticket open.
+  setUiHidden: (on) => {
+    if (on && get().checkout !== 'none') return;
+    set({ uiHidden: on });
+  },
 }));
 
 export function seatLabel(s: Seat) {

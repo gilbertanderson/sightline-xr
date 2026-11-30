@@ -110,7 +110,7 @@ export default function App() {
       <ShowUIButton />
       <CheckoutDialog />
       <HoverTip />
-      <footer>Fictional venue and events. No real tickets or payments. <a href="https://github.com/gilbertanderson/sightline-xr">Source on GitHub</a></footer>
+      <footer>Fictional venue and events. No real tickets or payments. <a href="https://github.com/gilbertanderson/bucketseat">Source on GitHub</a></footer>
     </>
   );
 }

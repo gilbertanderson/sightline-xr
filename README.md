@@ -2,9 +2,9 @@
 
 **Step into any seat before you book it.** A WebXR seat-booking prototype built for PC VR, which also runs in Quest's browser and in any normal browser.
 
-**Try it:** [gilbertanderson.com/sightline-xr](https://gilbertanderson.com/sightline-xr/)
+**Try it:** [gilbertanderson.com/bucketseat](https://gilbertanderson.com/bucketseat/)
 
-![BucketSeat: a 3D concert hall with seats colored by price, and the booking panel](https://gilbertanderson.com/sightline-xr/screenshot.jpg)
+![BucketSeat: a 3D concert hall with seats colored by price, and the booking panel](https://gilbertanderson.com/bucketseat/screenshot.jpg)
 
 ![Walkthrough: best available, stepping into the seat, switching broadcast feeds, holding the seats, demo checkout and ticket](docs/walkthrough.gif)
 

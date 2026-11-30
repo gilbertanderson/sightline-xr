@@ -33,7 +33,7 @@ function contentSecurityPolicy() {
 }
 
 export default defineConfig({
-  base: '/sightline-xr/',
+  base: '/bucketseat/',
   plugins: [react(), contentSecurityPolicy()],
   // The headset emulator used in development ships its own Three.js; keep one copy for everything.
   resolve: { dedupe: ['three'] },

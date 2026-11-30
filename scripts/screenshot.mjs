@@ -2,7 +2,7 @@
 // Usage: node scripts/screenshot.mjs [url] [out]
 import { chromium } from 'playwright';
 
-const url = process.argv[2] ?? 'http://localhost:4173/sightline-xr/?test=1';
+const url = process.argv[2] ?? 'http://localhost:4173/bucketseat/?test=1';
 const out = process.argv[3] ?? 'dist/screenshot.jpg';
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || undefined,

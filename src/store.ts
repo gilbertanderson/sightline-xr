@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { EVENTS, EVENT_BY_ID, soldSeats, type EventInfo } from './data/events';
-import { VENUE, type Seat } from './data/venue';
+import { VENUE, setVenue, type Seat } from './data/venue';
 import { sightline, type Sightline } from './data/sightline';
 import { bestAvailable, HOLD_MS } from './data/booking';
 
@@ -8,12 +8,14 @@ export type Feed = 'wide' | 'close' | 'crowd' | 'section';
 export type View = 'map' | 'seat';
 export type Checkout = 'none' | 'review' | 'done';
 
-const scoreCache = new Map<number, Sightline>();
+// Scores are cached per venue, since seat indexes restart in each one.
+const scoreCache = new Map<string, Sightline>();
 export function sightOf(index: number): Sightline {
-  let v = scoreCache.get(index);
+  const key = `${VENUE.id}:${index}`;
+  let v = scoreCache.get(key);
   if (!v) {
     v = sightline(VENUE.seats[index]);
-    scoreCache.set(index, v);
+    scoreCache.set(key, v);
   }
   return v;
 }
@@ -74,6 +76,8 @@ interface State {
 export const event = (): EventInfo => EVENT_BY_ID.get(useStore.getState().eventId)!;
 export const priceOf = (s: Seat, ev: EventInfo = event()) => ev.prices[s.tier];
 
+setVenue(EVENTS[0].venueId);
+
 export const useStore = create<State>((set, get) => ({
   eventId: EVENTS[0].id,
   sold: soldSeats(EVENTS[0]),
@@ -98,6 +102,7 @@ export const useStore = create<State>((set, get) => ({
   setEvent: (id) => {
     const ev = EVENT_BY_ID.get(id);
     if (!ev) return;
+    setVenue(ev.venueId);
     set({ eventId: id, sold: soldSeats(ev), owned: new Set(), picked: [], compare: [], hold: null, checkout: 'none', order: null, view: 'map', viewSeat: null, notice: null });
   },
   pick: (index) => {

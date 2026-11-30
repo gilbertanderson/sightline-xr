@@ -3,9 +3,10 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { CameraControls } from '@react-three/drei';
 import { XROrigin, useXR, useXRInputSourceState } from '@react-three/xr';
 import { AudioListener, BackSide, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
-import { EYE_HEIGHT, STAGE, VENUE } from '../data/venue';
+import { EYE_HEIGHT, VENUE } from '../data/venue';
 import { useStore } from '../store';
-import { Hall, Screen } from './Hall';
+import { Screen } from './Hall';
+import { VenueScene } from './VenueScene';
 import { LoungePanel, SeatPanel, ShowPanels } from './VRPanels';
 import { createShowAudio } from './audio';
 import { HALL } from './palette';
@@ -16,7 +17,8 @@ const up = new Vector3(0, 1, 0);
 function seatScreenPose(index: number, side: 1 | -1) {
   const s = VENUE.seats[index];
   const eye = new Vector3(s.x, s.y + EYE_HEIGHT, s.z);
-  const dir = new Vector3(STAGE.focus.x - s.x, 0, STAGE.focus.z - s.z).normalize();
+  const f = VENUE.focus;
+  const dir = new Vector3(f.x - s.x, 0, f.z - s.z).normalize();
   const right = new Vector3().crossVectors(dir, up).normalize();
   const pos = eye.clone().addScaledVector(dir, 3).addScaledVector(right, 1.9 * side).addScaledVector(up, 0.35);
   const yaw = Math.atan2(eye.x - pos.x, eye.z - pos.z);
@@ -37,13 +39,15 @@ function FlatCamera() {
   const viewSeat = useStore((s) => s.viewSeat);
   const reduced = useStore((s) => s.reducedMotion);
   const uiHidden = useStore((s) => s.uiHidden);
+  const eventId = useStore((s) => s.eventId);
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
     if (view === 'seat' && viewSeat != null) {
       const s = VENUE.seats[viewSeat];
       const eye = new Vector3(s.x, s.y + EYE_HEIGHT, s.z);
-      const dir = new Vector3(STAGE.focus.x, STAGE.focus.y + 0.8, STAGE.focus.z).sub(eye).normalize();
+      const f = VENUE.focus;
+      const dir = new Vector3(f.x, f.y + 0.8, f.z).sub(eye).normalize();
       const t = eye.clone().addScaledVector(dir, 0.05);
       c.minDistance = 0.01;
       c.maxDistance = 0.06;
@@ -55,26 +59,28 @@ function FlatCamera() {
       c.dollySpeed = 0;
       c.setLookAt(eye.x, eye.y, eye.z, t.x, t.y, t.z, !reduced);
     } else {
-      c.minDistance = 6;
-      c.maxDistance = 75;
+      const o = VENUE.overview;
+      c.minDistance = o.minDistance;
+      c.maxDistance = o.maxDistance;
       c.azimuthRotateSpeed = 1;
       c.polarRotateSpeed = 1;
       c.minPolarAngle = 0.15;
       c.maxPolarAngle = 1.42;
       c.truckSpeed = 1;
       c.dollySpeed = 1;
-      c.setLookAt(0, 21, 33, 0, 2.5, 6, !reduced);
+      c.setLookAt(...o.pos, ...o.target, !reduced);
     }
-  }, [view, viewSeat, reduced]);
+  }, [view, viewSeat, reduced, eventId]);
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
     // Keep the hall centered in the space the panels leave; with the UI hidden, use the whole window.
     const wide = innerWidth > 760;
-    const x = uiHidden || !wide || view === 'seat' ? 0 : 5.5;
-    const y = uiHidden || wide ? 0 : -4;
+    const off = VENUE.overview.panelOffset;
+    const x = uiHidden || !wide || view === 'seat' ? 0 : off;
+    const y = uiHidden || wide ? 0 : -off * 0.7;
     c.setFocalOffset(x, y, 0, !reduced);
-  }, [view, uiHidden, reduced]);
+  }, [view, uiHidden, reduced, eventId]);
   return <CameraControls ref={ref} makeDefault smoothTime={0.6} />;
 }
 
@@ -99,6 +105,7 @@ function ShowAudio() {
 
 /** Lounge: a dim room with the venue as a model on a table. Drag or thumbstick turns the model; the player never moves. */
 function Lounge() {
+  useStore((s) => s.eventId);
   const spin = useStore((s) => s.spin);
   const turn = useRef<Group>(null);
   const drag = useRef<{ yaw: number; spin: number } | null>(null);
@@ -142,9 +149,9 @@ function Lounge() {
             drag.current = null;
           }}
         >
-          <group scale={1 / 55}>
-            <group position={[0, 0, -14]}>
-              <Hall feedSource dragGuard={moved} mini />
+          <group scale={VENUE.mini.scale}>
+            <group position={VENUE.mini.offset}>
+              <VenueScene feedSource dragGuard={moved} mini />
             </group>
           </group>
         </group>
@@ -216,7 +223,7 @@ function VRWorld() {
       {seat ? (
         <>
           <color attach="background" args={[HALL.bg]} />
-          <Hall feedSource />
+          <VenueScene feedSource />
           {!hidden && <SeatScreen />}
           <XROrigin position={[seat.x, seat.y + EYE_HEIGHT - head, seat.z]} rotation-y={seat.yaw}>
             <group position={[-0.42, head - 0.42, -0.5]} rotation-y={0.62} rotation-x={-0.25}>
@@ -246,11 +253,13 @@ function VRWorld() {
 }
 
 function FlatWorld() {
+  useStore((s) => s.eventId);
+  const [near, far] = VENUE.overview.fog;
   return (
     <>
       <color attach="background" args={[HALL.bg]} />
-      <fog attach="fog" args={[HALL.bg, 60, 140]} />
-      <Hall feedSource />
+      <fog attach="fog" args={[HALL.bg, near, far]} />
+      <VenueScene feedSource />
       <SeatScreen side={innerWidth > 760 ? -1 : 1} />
       <FlatCamera />
     </>

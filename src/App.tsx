@@ -74,13 +74,14 @@ export default function App() {
     const st = () => useStore.getState();
     (window as unknown as { __sightline: unknown }).__sightline = {
       seats: VENUE.seats.length,
+      venue: () => VENUE,
       state: st,
       pick: (id: string) => st().pick(VENUE.seats.findIndex((s) => s.id === id)),
       best: (n: number) => {
         st().setGroupSize(n);
         st().pickBest();
       },
-      stepIn: () => st().stepIn(),
+      stepIn: (index?: number) => st().stepIn(index),
       back: () => st().backToMap(),
       setFeed: st().setFeed,
       hideUI: (on = true) => st().setUiHidden(on),

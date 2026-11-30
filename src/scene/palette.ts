@@ -2,6 +2,7 @@ import { Color } from 'three';
 
 /** Okabe-Ito colors, chosen so price tiers stay distinct for color-blind visitors. */
 export const SEAT_COLORS = {
+  floor: '#D55E00',
   premium: '#E69F00',
   standard: '#56B4E9',
   value: '#009E73',

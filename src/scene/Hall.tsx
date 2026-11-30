@@ -1,17 +1,17 @@
-import { useMemo, useRef } from 'react';
-import { useFrame, type ThreeElements } from '@react-three/fiber';
-import { BackSide, DoubleSide, Mesh, MeshStandardMaterial, PerspectiveCamera, Vector3 } from 'three';
-import { BALCONY, SPEAKERS, STAGE, VENUE, EYE_HEIGHT } from '../data/venue';
+import { useMemo } from 'react';
+import { type ThreeElements } from '@react-three/fiber';
+import { BackSide, DoubleSide, MeshStandardMaterial } from 'three';
+import { BALCONY, SPEAKERS, STAGE } from '../data/venue';
+import { FeedCameras } from './FeedCameras';
 import { RAIL_HEIGHT } from '../data/sightline';
 import { useStore } from '../store';
 import { HALL } from './palette';
 import { balconySlab, bandGeometry, tieredFloor } from './hallGeometry';
 import { Seats } from './Seats';
 import { StageShow } from './StageShow';
-import { feedTarget } from './feed';
+import { feedTarget, screens } from './feed';
 
-/** Screens hide while the broadcast renders, so a screen never films itself. */
-export const screens = new Set<Mesh>();
+export { screens } from './feed';
 
 export function Screen(props: ThreeElements['group'] & { w: number; h: number }) {
   const quality = useStore((s) => s.quality);
@@ -31,63 +31,9 @@ export function Screen(props: ThreeElements['group'] & { w: number; h: number })
   );
 }
 
-type V = [number, number, number];
-const FEEDS: Record<'wide' | 'close' | 'crowd', { pos: V; look: V; fov: number }> = {
-  wide: { pos: [0, 13, 21], look: [0, 3, -4], fov: 40 },
-  close: { pos: [3.4, 3.3, 2.4], look: [0.3, 2.7, -3.8], fov: 32 },
-  crowd: { pos: [0, 4.2, -7], look: [0, 4, 20], fov: 62 },
-};
+export interface SceneProps { feedSource?: boolean; interactive?: boolean; dragGuard?: { current: boolean }; mini?: boolean }
 
-/** Virtual cameras inside the hall. Rendering happens here, in the hall's own coordinates, so the mini model can broadcast too. */
-function FeedCameras() {
-  const cams = useMemo(() => {
-    const make = (fov: number) => new PerspectiveCamera(fov, 16 / 9, 0.1, 200);
-    return { wide: make(FEEDS.wide.fov), close: make(FEEDS.close.fov), crowd: make(FEEDS.crowd.fov), section: make(52) };
-  }, []);
-  const frame = useRef(0);
-  const look = useMemo(() => new Vector3(), []);
-  useMemo(() => {
-    (['wide', 'close', 'crowd'] as const).forEach((k) => {
-      cams[k].position.set(...FEEDS[k].pos);
-      cams[k].lookAt(look.set(...FEEDS[k].look));
-    });
-  }, [cams, look]);
-
-  useFrame((state) => {
-    const { feed, quality, viewSeat, picked } = useStore.getState();
-    frame.current++;
-    if (quality === 'low' && frame.current % 2) return;
-    const cam = cams[feed];
-    if (feed === 'section') {
-      const s = VENUE.seats[viewSeat ?? picked[0] ?? VENUE.seats.findIndex((x) => x.section === '202' && x.row === 6)];
-      cam.position.set(s.x, s.y + EYE_HEIGHT, s.z);
-      cam.lookAt(look.set(STAGE.focus.x, STAGE.focus.y + 0.6, STAGE.focus.z));
-    }
-    cam.updateMatrixWorld();
-    const gl = state.gl;
-    const target = feedTarget(quality);
-    const prev = gl.getRenderTarget();
-    const xrOn = gl.xr.enabled;
-    screens.forEach((m) => (m.visible = false));
-    gl.xr.enabled = false;
-    gl.setRenderTarget(target);
-    gl.render(state.scene, cam);
-    gl.setRenderTarget(prev);
-    gl.xr.enabled = xrOn;
-    screens.forEach((m) => (m.visible = true));
-  });
-
-  return (
-    <group>
-      <primitive object={cams.wide} />
-      <primitive object={cams.close} />
-      <primitive object={cams.crowd} />
-      <primitive object={cams.section} />
-    </group>
-  );
-}
-
-export function Hall({ feedSource = false, interactive = true, dragGuard, mini = false }: { feedSource?: boolean; interactive?: boolean; dragGuard?: { current: boolean }; mini?: boolean }) {
+export function Hall({ feedSource = false, interactive = true, dragGuard, mini = false }: SceneProps) {
   const geo = useMemo(
     () => ({
       orchestra: tieredFloor(20, 5.5, 0.9, 0, 0.12),
@@ -154,7 +100,7 @@ export function Hall({ feedSource = false, interactive = true, dragGuard, mini =
       ))}
       <Screen w={STAGE.screen.w} h={STAGE.screen.h} position={[STAGE.screen.x, STAGE.screen.y, STAGE.screen.z]} />
       <StageShow />
-      <Seats interactive={interactive} dragGuard={dragGuard} />
+      <Seats key="hall" interactive={interactive} dragGuard={dragGuard} />
       {/* lighting: one warm key over the stage, a soft fill for the house */}
       {!mini && <hemisphereLight args={['#a89ccf', '#1a1524', 2.4]} />}
       {!mini && <ambientLight intensity={0.5} color="#b8b0d8" />}

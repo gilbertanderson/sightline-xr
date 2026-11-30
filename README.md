@@ -8,7 +8,7 @@
 
 ![Walkthrough: best available, stepping into the seat, switching broadcast feeds, holding the seats, demo checkout and ticket](docs/walkthrough.gif)
 
-Pick a seat in a 3D concert hall, step into it to see your exact view, and watch a live broadcast from the stage while you decide. Everything is fictional: the venue (Larkspur Hall), the three shows, and the checkout, which takes no payment and issues a ticket marked as a demo.
+Pick a seat in a 3D venue, step into it to see your exact view, and watch a live broadcast on the big screen while you decide. There are three venues: Larkspur Hall for concerts, Caprock Arena for basketball (with courtside floor seats and a center-hung scoreboard), and Pecan Grove Stadium for football (a lower bowl, sideline upper decks and end-zone video boards). Everything is fictional: the venues, the five events, and the checkout, which takes no payment and issues a ticket marked as a demo.
 
 ## What it does
 

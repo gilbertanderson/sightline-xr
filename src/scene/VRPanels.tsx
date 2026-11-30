@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { VENUE } from '../data/venue';
+import { VENUE, VENUE_NAME, levelTier } from '../data/venue';
 import { EVENTS, EVENT_BY_ID } from '../data/events';
 import { formatPrice } from '../data/booking';
 import { useStore, sightOf, priceOf, type Feed } from '../store';
@@ -40,7 +40,7 @@ function SeatCard({ y }: { y: number }) {
   return (
     <group>
       <Label position={[X0, y, 0]} font={FONT.strong} size={0.019}>{`Section ${s.section} · Row ${s.row} · Seat ${s.number}${picked.length > 1 && view === 'map' ? `  (+${picked.length - 1})` : ''}`}</Label>
-      <Label position={[X0, y - 0.03, 0]} color="#d8d2e6">{`${s.tier[0].toUpperCase() + s.tier.slice(1)} · ${formatPrice(ev.prices[s.tier])}${picked.length > 1 ? ` · ${picked.length} seats ${formatPrice(total)}` : ''} · Sightline ${sl.score}/100`}</Label>
+      <Label position={[X0, y - 0.03, 0]} color="#d8d2e6">{`${levelTier[s.tier]} · ${formatPrice(ev.prices[s.tier])}${picked.length > 1 ? ` · ${picked.length} seats ${formatPrice(total)}` : ''} · Sightline ${sl.score}/100`}</Label>
       <Label position={[X0, y - 0.058, 0]} color="#b9b2cc" size={0.015} maxWidth={W - 0.05}>{sl.reason}</Label>
     </group>
   );
@@ -99,11 +99,11 @@ export function LoungePanel() {
     <group>
       <PanelBg w={W} h={0.78} />
       <Label position={[X0, 0.37, 0]} font={FONT.display} size={0.026} color="#E69F00">BUCKETSEAT</Label>
-      <Label position={[X0 + 0.24, 0.366, 0]} size={0.013} color="#8d86a6">Larkspur Hall · fictional demo</Label>
+      <Label position={[X0 + 0.24, 0.366, 0]} size={0.013} color="#8d86a6">{`${VENUE_NAME} · fictional demo`}</Label>
       <Label position={[X0, 0.325, 0]} font={FONT.strong} size={0.022}>{ev.title}</Label>
       <Label position={[X0, 0.295, 0]} color="#b9b2cc" size={0.015}>{`${ev.kind} · ${ev.date} · doors ${ev.doors}`}</Label>
       {EVENTS.map((e, i) => (
-        <Btn key={e.id} label={e.title} active={e.id === eventId} position={[X0 + 0.09 + i * 0.185, 0.24, 0]} w={0.175} onClick={() => st.setEvent(e.id)} />
+        <Btn key={e.id} label={e.short} active={e.id === eventId} position={[X0 + 0.054 + i * 0.113, 0.24, 0]} w={0.106} onClick={() => st.setEvent(e.id)} />
       ))}
       <Label position={[X0, 0.193, 0]} color="#b9b2cc" size={0.015}>Group</Label>
       <Btn label="-" position={[X0 + 0.085, 0.18, 0]} w={0.05} onClick={() => st.setGroupSize(groupSize - 1)} />

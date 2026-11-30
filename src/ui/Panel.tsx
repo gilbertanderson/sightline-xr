@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { VENUE, VENUE_NAME } from '../data/venue';
+import { VENUE, VENUE_NAME, levelTier } from '../data/venue';
 import { EVENTS, EVENT_BY_ID } from '../data/events';
 import { formatPrice } from '../data/booking';
 import { useStore, sightOf, priceOf, seatLabel, type Feed } from '../store';
@@ -45,7 +45,7 @@ function SeatCard() {
     return (
       <section className="card empty">
         <h3>Pick a seat</h3>
-        <p>Click any colored seat in the hall, or let Best available find seats together for your group.</p>
+        <p>Click any colored seat, or let Best available find seats together for your group.</p>
       </section>
     );
   }
@@ -58,7 +58,7 @@ function SeatCard() {
         <div>
           <h3>{seatLabel(s)}</h3>
           <p className="meta">
-            <span className="dot" style={{ background: SEAT_COLORS[s.tier] }} /> {s.tier[0].toUpperCase() + s.tier.slice(1)} · {s.level} · {formatPrice(ev.prices[s.tier])}
+            <span className="dot" style={{ background: SEAT_COLORS[s.tier] }} /> {levelTier[s.tier]} · {s.level} · {formatPrice(ev.prices[s.tier])}
             {picked.length > 1 && view === 'map' && <> · {picked.length} seats together, {formatPrice(total)}</>}
           </p>
         </div>
@@ -153,8 +153,8 @@ export function Panel() {
       <div className="scroll">
         <p className="ev-kind">{ev.kind} at {VENUE_NAME} · doors {ev.doors}</p>
         <ul className="legend" aria-label="Seat colors">
-          {(['premium', 'standard', 'value'] as const).map((t) => (
-            <li key={t}><span className="dot" style={{ background: SEAT_COLORS[t] }} />{t[0].toUpperCase() + t.slice(1)} {formatPrice(ev.prices[t])}</li>
+          {VENUE.tiers.map((t) => (
+            <li key={t}><span className="dot" style={{ background: SEAT_COLORS[t] }} />{levelTier[t]} {formatPrice(ev.prices[t] ?? 0)}</li>
           ))}
           <li><span className="dot" style={{ background: SEAT_COLORS.sold }} />Sold</li>
           <li><span className="dot" style={{ background: SEAT_COLORS.held }} />On hold</li>
@@ -199,10 +199,10 @@ export function BroadcastBar() {
       <button aria-pressed={quality === 'high'} onClick={() => st.setQuality(quality === 'high' ? 'low' : 'high')} title="Broadcast and render quality">
         {quality === 'high' ? 'High quality' : 'Light mode'}
       </button>
-      <button id="hide-ui" onClick={() => st.setUiHidden(true)} aria-keyshortcuts="H" title="Hide the panels to see the whole hall (H)">
+      <button id="hide-ui" onClick={() => st.setUiHidden(true)} aria-keyshortcuts="H" title="Hide the panels to see the whole venue (H)">
         Hide UI
       </button>
-      {view === 'map' && <span className="hint">The feed plays on the stage screen. Step into a seat to see it up close.</span>}
+      {view === 'map' && <span className="hint">The feed plays on the big screen. Step into a seat to see it up close.</span>}
     </div>
   );
 }

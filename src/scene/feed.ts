@@ -1,4 +1,7 @@
-import { WebGLRenderTarget, SRGBColorSpace, LinearFilter } from 'three';
+import { WebGLRenderTarget, SRGBColorSpace, LinearFilter, type Mesh } from 'three';
+
+/** Screens hide while the broadcast renders, so a screen never films itself. */
+export const screens = new Set<Mesh>();
 
 /** One shared render target for the live broadcast. Every screen in the scene shows it. */
 let target: WebGLRenderTarget | null = null;

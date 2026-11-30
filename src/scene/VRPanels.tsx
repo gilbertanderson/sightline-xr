@@ -98,7 +98,7 @@ export function LoungePanel() {
   return (
     <group>
       <PanelBg w={W} h={0.78} />
-      <Label position={[X0, 0.37, 0]} font={FONT.display} size={0.026} color="#E69F00">SIGHTLINE XR</Label>
+      <Label position={[X0, 0.37, 0]} font={FONT.display} size={0.026} color="#E69F00">BUCKETSEAT</Label>
       <Label position={[X0 + 0.24, 0.366, 0]} size={0.013} color="#8d86a6">Larkspur Hall · fictional demo</Label>
       <Label position={[X0, 0.325, 0]} font={FONT.strong} size={0.022}>{ev.title}</Label>
       <Label position={[X0, 0.295, 0]} color="#b9b2cc" size={0.015}>{`${ev.kind} · ${ev.date} · doors ${ev.doors}`}</Label>
@@ -117,6 +117,7 @@ export function LoungePanel() {
       <CartRow y={-0.1} />
       <Btn label="Turn left" position={[X0 + 0.08, -0.215, 0]} w={0.16} onClick={() => st.addSpin(0.35)} />
       <Btn label="Turn right" position={[X0 + 0.25, -0.215, 0]} w={0.16} onClick={() => st.addSpin(-0.35)} />
+      <Btn label="Hide panels" position={[X0 + 0.44, -0.215, 0]} w={0.2} onClick={() => st.setUiHidden(true)} />
       {notice && <Label position={[X0, -0.26, 0]} color="#F0E442" size={0.014} maxWidth={W - 0.05}>{notice}</Label>}
       <Label position={[X0, -0.33, 0]} color="#6d6680" size={0.012} maxWidth={W - 0.05}>Drag the model or use the right thumbstick to turn it. Fictional venue and events; no real tickets or payments.</Label>
     </group>
@@ -153,6 +154,18 @@ export function SeatPanel() {
       <CartRow y={-0.09} />
       <Btn label="Back to lounge" position={[X0 + 0.11, -0.22, 0]} w={0.22} onClick={st.backToMap} />
       <Btn label={sound ? 'Sound on' : 'Sound off'} active={sound} position={[X0 + 0.32, -0.22, 0]} w={0.16} onClick={() => st.setSound(!sound)} />
+      <Btn label="Hide panels" position={[X0 + 0.49, -0.22, 0]} w={0.16} onClick={() => st.setUiHidden(true)} />
+    </group>
+  );
+}
+
+/** What's left where the panel was while the panels are hidden. */
+export function ShowPanels() {
+  return (
+    <group position={[0, -0.24, 0]}>
+      <PanelBg w={0.3} h={0.1} />
+      <Btn label="Show panels" position={[0, 0.012, 0]} w={0.26} h={0.045} onClick={() => useStore.getState().setUiHidden(false)} />
+      <Label position={[-0.13, -0.022, 0]} color="#b9b2cc" size={0.0115}>Or press B or Y</Label>
     </group>
   );
 }

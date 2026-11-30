@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { XR, createXRStore } from '@react-three/xr';
 import { World } from './scene/World';
-import { Panel, BroadcastBar, CheckoutDialog, HoverTip } from './ui/Panel';
+import { Panel, BroadcastBar, CheckoutDialog, HoverTip, ShowUIButton } from './ui/Panel';
 import { useStore } from './store';
 import { VENUE } from './data/venue';
 
@@ -35,10 +35,39 @@ const NOTES: Record<Support, string> = {
   'no-webxr': 'This browser has no WebXR, so this is the desktop view. For PC VR, use Chrome or Edge.',
 };
 
+/** H hides or shows the panels; Escape brings them back. Focus follows the toggle. */
+function useHideUI() {
+  const hidden = useStore((s) => s.uiHidden);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      const st = useStore.getState();
+      if (st.checkout !== 'none') return;
+      if (e.key === 'h' || e.key === 'H') st.setUiHidden(!st.uiHidden);
+      else if (e.key === 'Escape' && st.uiHidden) st.setUiHidden(false);
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, []);
+  const first = useRef(true);
+  useEffect(() => {
+    document.documentElement.classList.toggle('ui-hidden', hidden);
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    // The control that was focused just disappeared, so hand focus to its counterpart.
+    document.getElementById(hidden ? 'show-ui' : 'hide-ui')?.focus({ preventScroll: true });
+  }, [hidden]);
+}
+
 export default function App() {
   const support = useVRSupport();
   const quality = useStore((s) => s.quality);
   const [error, setError] = useState<string | null>(null);
+  useHideUI();
 
   useEffect(() => {
     if (!/[?&]test\b/.test(location.search)) return;
@@ -54,6 +83,7 @@ export default function App() {
       stepIn: () => st().stepIn(),
       back: () => st().backToMap(),
       setFeed: st().setFeed,
+      hideUI: (on = true) => st().setUiHidden(on),
       enterVR: () => xrStore.enterVR(),
     };
   }, []);
@@ -68,7 +98,7 @@ export default function App() {
         </Canvas>
       </div>
       <header>
-        <h1>Sightline <b>XR</b></h1>
+        <h1>Bucket<b>Seat</b></h1>
         <p>Step into any seat before you book it. A WebXR prototype for PC VR and the browser.</p>
       </header>
       <div id="xr">
@@ -77,6 +107,7 @@ export default function App() {
       </div>
       <Panel />
       <BroadcastBar />
+      <ShowUIButton />
       <CheckoutDialog />
       <HoverTip />
       <footer>Fictional venue and events. No real tickets or payments. <a href="https://github.com/gilbertanderson/sightline-xr">Source on GitHub</a></footer>

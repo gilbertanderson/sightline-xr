@@ -109,6 +109,16 @@ button.wide { width: 100%; }
 .tip { position: fixed; pointer-events: none; background: #120f19f0; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; display: flex; flex-direction: column; z-index: 5; }
 .tip span { color: var(--dim); }
 
+/* Hide UI: the hall gets the whole screen; one small control stays. */
+.ui-hidden header, .ui-hidden #xr, .ui-hidden aside, .ui-hidden .bar, .ui-hidden footer { display: none; }
+.showui { position: fixed; top: 16px; right: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+.showui button { pointer-events: auto; background: var(--panel); backdrop-filter: blur(10px); }
+.showui-hint {
+  margin: 0; max-width: 30ch; text-align: right; color: var(--dim); font-size: 13px;
+  text-shadow: 0 1px 3px #000, 0 0 8px #000; animation: showui-fade 0.4s ease 4s forwards;
+}
+@keyframes showui-fade { to { opacity: 0; } }
+
 @media (max-width: 760px) {
   header { max-width: none; right: 16px; }
   header h1 { font-size: 22px; }

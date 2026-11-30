@@ -1,10 +1,10 @@
-# Sightline XR
+# BucketSeat
 
 **Step into any seat before you book it.** A WebXR seat-booking prototype built for PC VR, which also runs in Quest's browser and in any normal browser.
 
 **Try it:** [gilbertanderson.com/sightline-xr](https://gilbertanderson.com/sightline-xr/)
 
-![Sightline XR: a 3D concert hall with seats colored by price, and the booking panel](https://gilbertanderson.com/sightline-xr/screenshot.jpg)
+![BucketSeat: a 3D concert hall with seats colored by price, and the booking panel](https://gilbertanderson.com/sightline-xr/screenshot.jpg)
 
 ![Walkthrough: best available, stepping into the seat, switching broadcast feeds, holding the seats, demo checkout and ticket](docs/walkthrough.gif)
 
@@ -19,6 +19,7 @@ Pick a seat in a 3D concert hall, step into it to see your exact view, and watch
 - **Best available** finds side-by-side seats for groups of 2 to 6.
 - **Compare** up to 3 pinned seats by flipping between their views.
 - **Holds with a 10-minute countdown,** then a demo checkout and ticket.
+- **Hide UI** tucks every panel away so the hall fills the screen, on desktop, phone and in VR.
 - **Stage audio** synthesized in the browser and placed on the stage with positional audio. It starts only when you turn sound on.
 
 ## Controls
@@ -28,6 +29,7 @@ Pick a seat in a 3D concert hall, step into it to see your exact view, and watch
 | Desktop | Drag to orbit, scroll to zoom, click a seat. In a seat, drag to look around. |
 | Phone | The same with touch; the booking panel becomes a bottom sheet. |
 | PC VR | Point and pull the trigger. In the lounge, drag the model or use the right thumbstick to turn it; the panel on your left runs the booking. |
+| Hide UI | To see the whole hall, press **H** or **Hide UI** on desktop, or tap **Hide UI** on a phone. **Show UI**, H or Escape brings the panels back. In VR, press **B** or **Y**, or use **Hide panels**. |
 
 PC VR runs in Chrome or Edge on Windows through the active OpenXR runtime (SteamVR, Quest Link or Air Link, Virtual Desktop). Controller and hand models are hosted with the app: at build time, `scripts/copy-xr-profiles.mjs` copies the official WebXR input profiles for Valve Index, HTC Vive, Windows Mixed Reality, Oculus and Meta Quest Touch, Pico 4 and generic hands from npm, so nothing loads from a CDN.
 

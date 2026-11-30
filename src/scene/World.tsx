@@ -6,7 +6,7 @@ import { AudioListener, BackSide, Group, Mesh, MeshBasicMaterial, Vector3 } from
 import { EYE_HEIGHT, STAGE, VENUE } from '../data/venue';
 import { useStore } from '../store';
 import { Hall, Screen } from './Hall';
-import { LoungePanel, SeatPanel } from './VRPanels';
+import { LoungePanel, SeatPanel, ShowPanels } from './VRPanels';
 import { createShowAudio } from './audio';
 import { HALL } from './palette';
 
@@ -36,6 +36,7 @@ function FlatCamera() {
   const view = useStore((s) => s.view);
   const viewSeat = useStore((s) => s.viewSeat);
   const reduced = useStore((s) => s.reducedMotion);
+  const uiHidden = useStore((s) => s.uiHidden);
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
@@ -64,9 +65,16 @@ function FlatCamera() {
       c.dollySpeed = 1;
       c.setLookAt(0, 21, 33, 0, 2.5, 6, !reduced);
     }
-    // keep the hall centered in the space left of the booking panel
-    c.setFocalOffset(innerWidth > 760 ? (view === 'seat' ? 0 : 5.5) : 0, innerWidth > 760 ? 0 : -4, 0, !reduced);
   }, [view, viewSeat, reduced]);
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    // Keep the hall centered in the space the panels leave; with the UI hidden, use the whole window.
+    const wide = innerWidth > 760;
+    const x = uiHidden || !wide || view === 'seat' ? 0 : 5.5;
+    const y = uiHidden || wide ? 0 : -4;
+    c.setFocalOffset(x, y, 0, !reduced);
+  }, [view, uiHidden, reduced]);
   return <CameraControls ref={ref} makeDefault smoothTime={0.6} />;
 }
 
@@ -163,8 +171,28 @@ function Fader({ fade }: { fade: { current: number } }) {
   );
 }
 
+/** B or Y on either controller hides or shows the panels, so you can look at the whole hall. */
+function PanelToggleButtons() {
+  const left = useXRInputSourceState('controller', 'left');
+  const right = useXRInputSourceState('controller', 'right');
+  const was = useRef(false);
+  useFrame(() => {
+    const pressed = [left, right].some((c) => {
+      const pad = c?.gamepad as Record<string, { state?: string }> | undefined;
+      return pad?.['b-button']?.state === 'pressed' || pad?.['y-button']?.state === 'pressed';
+    });
+    if (pressed && !was.current) {
+      const st = useStore.getState();
+      st.setUiHidden(!st.uiHidden);
+    }
+    was.current = pressed;
+  });
+  return null;
+}
+
 function VRWorld() {
   const gl = useThree((s) => s.gl);
+  const hidden = useStore((s) => s.uiHidden);
   const view = useStore((s) => s.view);
   const viewSeat = useStore((s) => s.viewSeat);
   const want = `${view}:${view === 'seat' ? viewSeat : ''}`;
@@ -184,14 +212,15 @@ function VRWorld() {
   const head = shown.head;
   return (
     <>
+      <PanelToggleButtons />
       {seat ? (
         <>
           <color attach="background" args={[HALL.bg]} />
           <Hall feedSource />
-          <SeatScreen />
+          {!hidden && <SeatScreen />}
           <XROrigin position={[seat.x, seat.y + EYE_HEIGHT - head, seat.z]} rotation-y={seat.yaw}>
             <group position={[-0.42, head - 0.42, -0.5]} rotation-y={0.62} rotation-x={-0.25}>
-              <SeatPanel />
+              {hidden ? <ShowPanels /> : <SeatPanel />}
             </group>
             <Fader fade={fade} />
           </XROrigin>
@@ -201,11 +230,13 @@ function VRWorld() {
           <Lounge />
           <XROrigin position={[0, 0, 0]}>
             <group position={[-0.62, Math.max(0.95, head - 0.4), -0.48]} rotation-y={0.78} rotation-x={-0.2}>
-              <LoungePanel />
+              {hidden ? <ShowPanels /> : <LoungePanel />}
             </group>
-            <group position={[0.95, Math.max(1.3, head + 0.1), -1.7]} rotation-y={-0.45}>
-              <Screen w={1.28} h={0.72} />
-            </group>
+            {!hidden && (
+              <group position={[0.95, Math.max(1.3, head + 0.1), -1.7]} rotation-y={-0.45}>
+                <Screen w={1.28} h={0.72} />
+              </group>
+            )}
             <Fader fade={fade} />
           </XROrigin>
         </>
